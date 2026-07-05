@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gagnez de l'argent facilement avec CASHBOX en regardant des vidéos. Retrait instantané dès 500 FCFA via MTN MoMo et Orange Money.">
+    <title>CASHBOX - Regardez des vidéos et gagnez du Mobile Money</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FFD700;
+            --primary-hover: #ffea00;
+            --secondary: #25D366;
+            --bg-dark: #080808;
+            --card-bg: #141414;
+            --card-border: rgba(255, 215, 0, 0.12);
+            --text-light: #ffffff;
+            --text-muted: #a0a0a0;
+            --mtn: #ffcc00;
+            --orange: #ff6600;
+            --google-color: #df4a32;
+            --fb-color: #3b5998;
+            --insta-color: #e1306c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: all 0.25s ease; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-dark); color: var(--text-light); font-family: 'Poppins', sans-serif; text-align: center; line-height: 1.6; overflow-x: hidden; }
+
+        header { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #000; padding: 70px 20px; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4); position: relative; }
+        h1 { font-size: 4em; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; text-shadow: 3px 3px 0px rgba(255,255,255,0.2); }
+        .slogan { font-size: 1.3em; font-weight: 700; margin-top: 10px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.95; }
+
+        .live-counter { display: inline-flex; align-items: center; gap: 8px; background: rgba(0, 0, 0, 0.6); color: #fff; padding: 8px 16px; border-radius: 20px; font-size: 0.85em; font-weight: 600; margin-top: 20px; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .pulse-dot { width: 8px; height: 8px; background-color: #ff3b30; border-radius: 50%; display: inline-block; animation: livePulse 1.5s infinite; }
+        @keyframes livePulse { 0% { transform: scale(0.9); opacity: 1; box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.7); } 70% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 0 8px rgba(255, 59, 48, 0); } 100% { transform: scale(0.9); opacity: 0; } }
+
+        .container { padding: 20px; max-width: 680px; margin: 0 auto; }
+        .box { background: var(--card-bg); margin: 30px auto; padding: 35px; border-radius: 24px; border: 1px solid var(--card-border); box-shadow: 0 20px 40px rgba(0,0,0,0.7); text-align: left; }
+        .box-center { text-align: center; }
+        .box h2, .box h3 { color: var(--primary); margin-bottom: 20px; font-weight: 700; font-size: 1.8em; }
+
+        .steps-list { list-style: none; }
+        .steps-list li { position: relative; padding-left: 55px; margin-bottom: 25px; font-size: 1.1em; }
+        .steps-list li::before { content: attr(data-step); position: absolute; left: 0; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg, var(--primary), #ffa500); color: #000; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+        .emoji { font-size: 2.6em; margin-bottom: 12px; display: block; }
+        
+        /* Boutons d'action */
+        .btn { background: linear-gradient(90deg, var(--primary), var(--primary-hover)); color: #000; padding: 22px 50px; text-decoration: none; border-radius: 50px; font-size: 1.5em; font-weight: 700; display: inline-block; margin: 20px auto; box-shadow: 0 0 30px rgba(255, 215, 0, 0.35); text-transform: uppercase; cursor: pointer; border: none; animation: pulseBtn 2.5s infinite; }
+        .btn:hover { transform: scale(1.04) translateY(-4px); box-shadow: 0 12px 40px rgba(255, 215, 0, 0.6); }
+        @keyframes pulseBtn { 0%, 100% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.35); } 50% { box-shadow: 0 0 45px rgba(255, 215, 0, 0.7); } }
+
+        /* Écran de Connexion (Modal) */
+        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; }
+        .auth-overlay.active { opacity: 1; pointer-events: auto; }
+        .auth-modal { background: #111; border: 2px solid var(--primary); padding: 40px 30px; border-radius: 30px; max-width: 420px; width: 90%; position: relative; box-shadow: 0 10px 50px rgba(255, 215, 0, 0.1); transform: translateY(-30px); }
+        .auth-overlay.active .auth-modal { transform: translateY(0); }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.8em; color: #666; cursor: pointer; }
+        .close-modal:hover { color: #fff; }
+        
+        .auth-social-btn { display: flex; align-items: center; justify-content: center; gap: 15px; width: 100%; padding: 15px; margin: 15px 0; border: none; border-radius: 14px; font-size: 1.05em; font-weight: 600; color: #fff; cursor: pointer; }
+        .btn-google { background-color: var(--google-color); }
+        .btn-facebook { background-color: var(--fb-color); }
+        .btn-instagram { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); }
+        .auth-social-btn:hover { transform: translateY(-2px); filter: brightness(1.1); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* Profil utilisateur connecté */
+        .user-profile-header { display: none; background: rgba(0,0,0,0.4); padding: 10px 20px; border-radius: 30px; align-items: center; gap: 10px; margin-top: 15px; font-size: 0.9em; }
+        .user-avatar-nav { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--primary); }
+
+        /* Badges Opérateurs */
+        .operator-container { display: flex; justify-content: center; gap: 15px; margin-top: 25px; flex-wrap: wrap; }
+        .op-badge { display: flex; align-items: center; gap: 10px; padding: 12px 24px; border-radius: 14px; font-weight: 700; font-size: 0.95em; color: #000; }
+        .op-mtn { background: var(--mtn); }
+        .op-orange { background: var(--orange); color: #fff; }
+
+        /* Témoignages */
+        .testimonial { border-bottom: 1px solid #202020; padding-bottom: 20px; margin-bottom: 20px; }
+        .testimonial:last-child { border-bottom: none; }
+        .user-info { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+        .avatar { width: 44px; height: 44px; background: #222; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); font-size: 0.95em; border: 1px solid rgba(255, 215, 0, 0.2); }
+        .user-name { font-weight: 600; font-size: 1.05em; }
+        .proof-badge { background: rgba(37, 211, 102, 0.12); color: var(--secondary); padding: 4px 12px; border-radius: 6px; font-size: 0.8em; font-weight: 700; display: inline-block; border: 1px solid rgba(37, 211, 102, 0.25); }
+        .comment { font-size: 0.95em; color: #cccccc; font-style: italic; }
+
+        /* FAQ */
+        .faq-item { border-bottom: 1px solid #202020; padding: 15px 0; }
+        .faq-question { font-weight: 600; font-size: 1.1em; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 10px 0; }
+        .faq-question:hover { color: var(--primary); }
+        .faq-answer { max-height: 0; overflow: hidden; color: var(--text-muted); font-size: 0.95em; }
+        .faq-item.active .faq-answer { max-height: 150px; margin-top: 10px; }
+        .faq-toggle { color: var(--primary); font-weight: 700; }
+
+        footer { padding: 50px 20px; font-size: 0.85em; color: var(--text-muted); border-top: 1px solid #161616; margin-top: 60px; background: #0c0c0c; }
+        .scroll-top { position: fixed; bottom: 25px; right: 25px; background: rgba(20, 20, 20, 0.85); border: 1px solid var(--card-border); color: #fff; width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none; font-weight: bold; backdrop-filter: blur(5px); }
+
+        @media (max-width: 480px) { h1 { font-size: 2.8em; } .slogan { font-size: 1.05em; } .btn { font-size: 1.25em; padding: 18px 35px; width: 100%; } .operator-container { flex-direction: column; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CASHBOX</h1>
+        <div class="slogan">Tu regardes. Tu gagnes. Tu encaisses.</div>
+        
+        <div class="live-counter">
+            <span class="pulse-dot"></span>
+            <span id="user-count">384</span> membres collectent des FCFA en ce moment
+        </div>
+
+        <!-- Profil Dynamique après Connexion -->
+        <div class="user-profile-header" id="userProfileNav">
+            <img src="" alt="Avatar" class="user-avatar-nav" id="userAvatar">
+            <span id="userNameTxt">Utilisateur</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="box">
+            <span class="emoji">📱</span>
+            <h2>Comment ça marche ?</h2>
+            <ul class="steps-list">
+                <li data-step="1"><b>Inscris-toi</b> via vos réseaux sociaux en 1 clic.</li>
+                <li data-step="2"><b>Regarde</b> des courtes vidéos et publicités sur Moviebox.</li>
+                <li data-step="3"><b>Retire</b> ton argent directement vers MTN MoMo ou Orange Money.</li>
+            </ul>
+        </section>
+
+        <!-- Déclencheur de l'authentification réelle -->
+        <button class="btn" onclick="openAuthModal()">Commencer à gagner</button>
+
+        <section class="box box-center">
+            <span class="emoji">⚡</span>
+            <h3>Retraits Instantanés</h3>
